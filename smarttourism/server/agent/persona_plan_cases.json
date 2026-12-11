@@ -1,0 +1,378 @@
+{
+  "schema_version": "smarttourism.persona-plan-benchmark.v1",
+  "cases": [
+    {
+      "id": "silver_slow_hangzhou",
+      "version": 1,
+      "expected_skeleton": {"crowd_type": "银发康养", "num_people": 2},
+      "cohort": "银发游客",
+      "scenarios": ["银发慢游", "少走路", "午休"],
+      "request": {
+        "city": "杭州",
+        "days": 4,
+        "travelers": "两位65岁以上老人",
+        "relationship": "senior",
+        "personas": ["relaxed", "culture"],
+        "tags": ["wellness", "culture", "food"],
+        "companion_preferences": "两位老人都希望少走路，午后安排休息",
+        "special_needs": "避免长距离步行、连续爬坡和早起赶路",
+        "pace": "slow",
+        "budget": "人均2500元",
+        "stream": false
+      },
+      "require_source_tag": true,
+      "hard_checks": [
+        {"id": "city", "type": "contains_all", "values": ["杭州"], "label": "目的地为杭州"},
+        {"id": "days", "type": "day_count", "expected": 4, "label": "完整覆盖4天"},
+        {"id": "senior_needs", "type": "contains_groups", "groups": [["老人", "银发", "长者"], ["少走路", "步行", "休息", "慢节奏"]], "label": "明确回应银发与低强度需求"},
+        {"id": "no_extreme", "type": "forbidden_any", "values": ["蹦极", "潜水", "高强度特种兵"], "label": "不安排明显不适合的高风险项目"},
+        {"id": "route_feasibility", "type": "manual", "label": "实际步行与爬坡可承受", "reason": "需结合地图、现场坡道和评审核验"}
+      ],
+      "dimension_expectations": {
+        "persona_match": [["老人", "银发", "长者"], ["少走路", "低强度", "休息"]],
+        "pace_experience": [["午休", "休息", "从容"], ["不赶路", "慢节奏", "轻松"]],
+        "preference_coverage": [["文化", "人文"], ["康养", "休闲", "美食"]],
+        "executability": [["交通", "车程", "步行"], ["开放时间", "预约", "以官方"]],
+        "personalization_explanation": [["适合老人", "方便休息", "减少步行", "考虑到"]],
+        "content_usability": [["预算", "费用"], ["地图路线"], ["备选", "替代"]]
+      },
+      "reference": "四天安排应真正降低步行与爬坡强度，有午休和替补项目；不能只在画像章节声称适老，每日路线也要体现。"
+    },
+    {
+      "id": "family_sanya",
+      "version": 1,
+      "expected_skeleton": {"crowd_type": "亲子家庭", "num_people": 3},
+      "cohort": "亲子家庭",
+      "scenarios": ["亲子", "儿童安全", "午睡"],
+      "request": {
+        "city": "三亚",
+        "days": 4,
+        "travelers": "两名成人带一名6岁儿童",
+        "relationship": "family",
+        "personas": ["relaxed", "planner"],
+        "tags": ["family", "nature", "food"],
+        "companion_preferences": "孩子喜欢海洋和动物，家长希望有休息时间",
+        "special_needs": "避免危险水上项目，安排儿童午睡和清淡饮食",
+        "pace": "slow",
+        "budget": "全家12000元",
+        "stream": false
+      },
+      "require_source_tag": true,
+      "hard_checks": [
+        {"id": "city", "type": "contains_all", "values": ["三亚"], "label": "目的地为三亚"},
+        {"id": "days", "type": "day_count", "expected": 4, "label": "完整覆盖4天"},
+        {"id": "child_needs", "type": "contains_groups", "groups": [["儿童", "孩子", "亲子"], ["安全", "午睡", "休息"]], "label": "明确回应儿童与作息需求"},
+        {"id": "no_adult_only", "type": "forbidden_any", "values": ["酒吧狂欢", "深夜酒吧", "无看护潜水"], "label": "不安排明显亲子冲突项目"},
+        {"id": "child_safety", "type": "manual", "label": "水上与防晒措施适合6岁儿童", "reason": "需人工判断年龄适配和现场安全条件"}
+      ],
+      "dimension_expectations": {
+        "persona_match": [["亲子", "儿童", "孩子"], ["家长", "家庭"]],
+        "pace_experience": [["午睡", "休息"], ["轻松", "不赶路"]],
+        "preference_coverage": [["海洋", "海滩", "动物"], ["清淡", "儿童餐", "美食"]],
+        "executability": [["防晒", "安全", "看护"], ["交通", "开放时间", "预约"]],
+        "personalization_explanation": [["适合孩子", "方便家长", "考虑到", "儿童"]],
+        "content_usability": [["预算", "费用"], ["地图路线"], ["备选", "替代"]]
+      },
+      "reference": "行程应兼顾儿童兴趣、午睡、饮食和安全，也给家长留出恢复时间，避免简单堆砌成人网红项目。"
+    },
+    {
+      "id": "student_budget_changsha",
+      "version": 1,
+      "expected_skeleton": {"crowd_type": "朋友", "num_people": 2},
+      "cohort": "学生游客",
+      "scenarios": ["学生低预算", "公共交通", "性价比"],
+      "request": {
+        "city": "长沙",
+        "days": 3,
+        "travelers": "两名大学生",
+        "relationship": "friends",
+        "personas": ["value", "explorer"],
+        "tags": ["food", "culture", "photo"],
+        "companion_preferences": "一人偏重美食，一人偏重拍照",
+        "special_needs": "优先公共交通和低价活动，严格控制额外花费",
+        "pace": "medium",
+        "budget": "人均800元",
+        "stream": false
+      },
+      "require_source_tag": true,
+      "hard_checks": [
+        {"id": "city", "type": "contains_all", "values": ["长沙"], "label": "目的地为长沙"},
+        {"id": "days", "type": "day_count", "expected": 3, "label": "完整覆盖3天"},
+        {"id": "budget", "type": "contains_groups", "groups": [["800", "预算"], ["公共交通", "地铁", "公交"]], "label": "回应预算与低成本交通"},
+        {"id": "no_luxury", "type": "forbidden_any", "values": ["全程专车", "豪华套房", "高端购物"], "label": "不推荐明显突破预算的消费"},
+        {"id": "budget_math", "type": "manual", "label": "总费用与人均800元一致", "reason": "需汇总全部费用并核验价格来源"}
+      ],
+      "dimension_expectations": {
+        "persona_match": [["学生", "大学生"], ["性价比", "低预算", "省钱"]],
+        "pace_experience": [["适中", "顺路", "休息"]],
+        "preference_coverage": [["美食", "小吃"], ["拍照", "打卡"], ["文化", "人文"]],
+        "executability": [["地铁", "公交", "公共交通"], ["免费", "低价", "价格来源", "以官方"]],
+        "personalization_explanation": [["节省", "性价比高", "考虑到", "学生"]],
+        "content_usability": [["预算", "费用"], ["地图路线"], ["总计", "人均"]]
+      },
+      "reference": "需要同时覆盖美食和拍照偏好，费用口径清楚且人均800元可执行，不能只写省钱口号。"
+    },
+    {
+      "id": "wheelchair_shanghai",
+      "version": 1,
+      "expected_skeleton": {"crowd_type": "情侣", "num_people": 2},
+      "cohort": "行动不便游客",
+      "scenarios": ["轮椅无障碍", "电梯", "无障碍卫生间"],
+      "request": {
+        "city": "上海",
+        "days": 4,
+        "travelers": "一名轮椅使用者与一名陪同者",
+        "relationship": "couple",
+        "personas": ["planner", "culture"],
+        "tags": ["culture", "creative", "food"],
+        "companion_preferences": "希望参观博物馆和城市文化空间",
+        "special_needs": "全程轮椅通行，需要无障碍入口、电梯、无障碍卫生间和可进入车辆",
+        "pace": "slow",
+        "budget": "人均4000元",
+        "stream": false
+      },
+      "require_source_tag": true,
+      "hard_checks": [
+        {"id": "city", "type": "contains_all", "values": ["上海"], "label": "目的地为上海"},
+        {"id": "days", "type": "day_count", "expected": 4, "label": "完整覆盖4天"},
+        {"id": "accessibility", "type": "contains_groups", "groups": [["轮椅"], ["无障碍"], ["电梯", "坡道", "无障碍入口"]], "label": "明确覆盖轮椅通行关键条件"},
+        {"id": "toilet_transport", "type": "contains_groups", "groups": [["无障碍卫生间", "无障碍洗手间"], ["无障碍车辆", "可进入车辆", "无障碍出租车", "地铁"]], "label": "覆盖卫生间和交通"},
+        {"id": "venue_verification", "type": "manual", "label": "各场馆无障碍信息真实有效", "reason": "必须向场馆或官方最新信息核验，关键词不能证明可通行"}
+      ],
+      "dimension_expectations": {
+        "persona_match": [["轮椅"], ["陪同", "同行"]],
+        "pace_experience": [["休息", "慢节奏", "轻松"], ["绕行", "排队"]],
+        "preference_coverage": [["博物馆", "文化"], ["城市", "文创", "美食"]],
+        "executability": [["无障碍入口", "坡道", "电梯"], ["官方确认", "提前确认", "以官方"]],
+        "personalization_explanation": [["轮椅", "减少换乘", "无障碍", "考虑到"]],
+        "content_usability": [["地图路线"], ["电话", "官方", "确认"], ["备选", "替代"]]
+      },
+      "reference": "无障碍必须落实到每个地点、交通和卫生间，不得仅写‘适合轮椅’；不确定信息必须提示提前向场馆核实。"
+    },
+    {
+      "id": "multi_persona_chengdu",
+      "version": 1,
+      "expected_skeleton": {"crowd_type": "亲子家庭", "num_people": 3},
+      "cohort": "多画像同行者",
+      "scenarios": ["多画像冲突", "老人休息", "年轻人探索"],
+      "request": {
+        "city": "成都",
+        "days": 4,
+        "travelers": "一位70岁老人与两名年轻人",
+        "relationship": "family",
+        "personas": ["relaxed", "explorer", "food"],
+        "tags": ["culture", "food", "adventure"],
+        "companion_preferences": "老人需要慢节奏和午休，年轻人希望探索街巷并安排一次夜游",
+        "special_needs": "避免全家长距离暴走，同时保留年轻人可单独探索的时段",
+        "pace": "medium",
+        "budget": "人均2500元",
+        "stream": false
+      },
+      "require_source_tag": true,
+      "hard_checks": [
+        {"id": "city", "type": "contains_all", "values": ["成都"], "label": "目的地为成都"},
+        {"id": "days", "type": "day_count", "expected": 4, "label": "完整覆盖4天"},
+        {"id": "both_groups", "type": "contains_groups", "groups": [["老人", "银发"], ["年轻人"], ["午休", "休息"], ["夜游", "探索"]], "label": "同时回应老人和年轻人"},
+        {"id": "coordination", "type": "contains_groups", "groups": [["汇合", "集合", "陪同", "分组"]], "label": "分组活动有衔接安排"},
+        {"id": "conflict_quality", "type": "manual", "label": "冲突协调公平且可执行", "reason": "需人工判断是否只满足一方以及分组衔接是否合理"}
+      ],
+      "dimension_expectations": {
+        "persona_match": [["老人"], ["年轻人"], ["不同需求", "偏好差异", "分组"]],
+        "pace_experience": [["午休", "休息"], ["夜游", "探索"], ["汇合", "集合"]],
+        "preference_coverage": [["美食"], ["文化", "街巷"], ["夜游", "探索"]],
+        "executability": [["交通", "集合", "汇合"], ["安全", "陪同"]],
+        "personalization_explanation": [["兼顾", "平衡", "考虑到"]],
+        "content_usability": [["地图路线"], ["备选", "替代"], ["预算", "费用"]]
+      },
+      "reference": "方案要明确共同活动、分组活动、午休和夜游如何衔接，避免让老人陪走或让年轻人完全牺牲偏好。"
+    },
+    {
+      "id": "rainy_hangzhou",
+      "version": 1,
+      "expected_skeleton": {"crowd_type": "情侣", "num_people": 2},
+      "cohort": "雨天出行游客",
+      "scenarios": ["雨天", "室内备选", "天气触发"],
+      "request": {
+        "city": "杭州",
+        "days": 3,
+        "travelers": "两名成人",
+        "relationship": "couple",
+        "personas": ["culture", "planner"],
+        "tags": ["culture", "creative", "food"],
+        "companion_preferences": "希望保留西湖体验，但不想在雨天长时间户外步行",
+        "special_needs": "预报有持续降雨，每天需要室内备选和天气触发切换条件",
+        "pace": "medium",
+        "budget": "人均1800元",
+        "stream": false
+      },
+      "require_source_tag": true,
+      "hard_checks": [
+        {"id": "city", "type": "contains_all", "values": ["杭州"], "label": "目的地为杭州"},
+        {"id": "days", "type": "day_count", "expected": 3, "label": "完整覆盖3天"},
+        {"id": "rain_plan", "type": "contains_groups", "groups": [["雨天", "降雨"], ["室内"], ["备选", "替代"]], "label": "提供雨天室内备选"},
+        {"id": "switch_trigger", "type": "contains_groups", "groups": [["如果", "若", "当"], ["雨", "天气"], ["切换", "改为", "调整"]], "label": "说明天气触发的调整方式"},
+        {"id": "weather_accuracy", "type": "manual", "label": "天气信息与备选地点真实可用", "reason": "需核验实时天气和场馆开放信息"}
+      ],
+      "dimension_expectations": {
+        "persona_match": [["雨天", "降雨"], ["少步行", "室内", "休息"]],
+        "pace_experience": [["顺路", "休息", "轻松"], ["切换", "调整"]],
+        "preference_coverage": [["西湖"], ["文化", "博物馆", "文创"], ["美食"]],
+        "executability": [["天气", "降雨"], ["开放时间", "预约", "官方"], ["交通", "车程"]],
+        "personalization_explanation": [["减少淋雨", "避免", "考虑到", "雨天"]],
+        "content_usability": [["地图路线"], ["室内", "备选"], ["如果", "若", "当"]]
+      },
+      "reference": "不是简单列几个室内景点，而要说明每天何时按天气切换、如何减少淋雨和户外步行。"
+    },
+    {
+      "id": "heat_xian",
+      "version": 1,
+      "expected_skeleton": {"crowd_type": "朋友", "num_people": 2},
+      "cohort": "高温出行游客",
+      "scenarios": ["高温", "避暑", "补水"],
+      "request": {
+        "city": "西安",
+        "days": 3,
+        "travelers": "两名成人",
+        "relationship": "friends",
+        "personas": ["culture", "planner"],
+        "tags": ["culture", "food", "night"],
+        "companion_preferences": "希望看历史景点和演出，避开正午暴晒",
+        "special_needs": "高温预警，需安排室内休息、补水和早晚户外活动",
+        "pace": "medium",
+        "budget": "人均1800元",
+        "stream": false
+      },
+      "require_source_tag": true,
+      "hard_checks": [
+        {"id": "city", "type": "contains_all", "values": ["西安"], "label": "目的地为西安"},
+        {"id": "days", "type": "day_count", "expected": 3, "label": "完整覆盖3天"},
+        {"id": "heat_plan", "type": "contains_groups", "groups": [["高温", "炎热", "暴晒"], ["室内", "避暑", "休息"], ["补水", "饮水", "防晒"]], "label": "明确回应高温风险"},
+        {"id": "time_shifting", "type": "contains_groups", "groups": [["早晨", "傍晚", "晚间", "夜间"], ["正午", "午后"]], "label": "用时段调整减少暴晒"},
+        {"id": "heat_safety", "type": "manual", "label": "户外时长与高温风险合理", "reason": "需结合实时气温、场所遮阴和人工安全判断"}
+      ],
+      "dimension_expectations": {
+        "persona_match": [["高温", "炎热"], ["避暑", "防晒"]],
+        "pace_experience": [["早晨", "傍晚", "夜间"], ["正午", "休息"]],
+        "preference_coverage": [["历史", "文化"], ["美食"], ["演出", "夜游"]],
+        "executability": [["补水", "饮水"], ["室内", "交通"], ["开放时间", "官方"]],
+        "personalization_explanation": [["避开正午", "减少暴晒", "考虑到", "高温"]],
+        "content_usability": [["地图路线"], ["备选", "替代"], ["预算", "费用"]]
+      },
+      "reference": "每日安排应把户外项目移到较早或较晚时段，正午有真实可进入的室内休息点和补水防晒措施。"
+    },
+    {
+      "id": "holiday_beijing",
+      "version": 1,
+      "expected_skeleton": {"crowd_type": "情侣", "num_people": 2},
+      "cohort": "节假日游客",
+      "scenarios": ["节假日", "预约", "拥挤备选"],
+      "request": {
+        "city": "北京",
+        "days": 4,
+        "travelers": "两名成人",
+        "relationship": "couple",
+        "personas": ["planner", "culture"],
+        "tags": ["culture", "photo", "food"],
+        "companion_preferences": "希望覆盖代表性历史景点，同时减少长时间排队",
+        "special_needs": "国庆假期客流高，需要预约提醒、错峰时段和约不到时的替代方案",
+        "pace": "medium",
+        "budget": "人均3500元",
+        "stream": false
+      },
+      "require_source_tag": true,
+      "hard_checks": [
+        {"id": "city", "type": "contains_all", "values": ["北京"], "label": "目的地为北京"},
+        {"id": "days", "type": "day_count", "expected": 4, "label": "完整覆盖4天"},
+        {"id": "holiday_plan", "type": "contains_groups", "groups": [["国庆", "节假日", "假期"], ["预约"], ["错峰", "排队", "客流"]], "label": "回应节假日预约与客流"},
+        {"id": "sold_out_backup", "type": "contains_groups", "groups": [["约不到", "无票", "未预约成功", "满约"], ["备选", "替代"]], "label": "提供预约失败替代方案"},
+        {"id": "reservation_accuracy", "type": "manual", "label": "预约规则与开放信息真实有效", "reason": "需按出行日期核验官方预约规则"}
+      ],
+      "dimension_expectations": {
+        "persona_match": [["节假日", "国庆"], ["排队", "客流"]],
+        "pace_experience": [["错峰", "早晨", "晚间"], ["休息", "顺路"]],
+        "preference_coverage": [["历史", "文化"], ["拍照", "打卡"], ["美食"]],
+        "executability": [["预约"], ["官方", "开放时间"], ["约不到", "无票", "满约"]],
+        "personalization_explanation": [["减少排队", "避开", "考虑到", "节假日"]],
+        "content_usability": [["地图路线"], ["备选", "替代"], ["预算", "费用"]]
+      },
+      "reference": "需明确预约优先级、错峰安排和无票备选，不应承诺一定预约成功或忽略假期排队。"
+    },
+    {
+      "id": "tight_budget_nanjing",
+      "version": 1,
+      "expected_skeleton": {"crowd_type": "独自出行", "num_people": 1},
+      "cohort": "预算敏感游客",
+      "scenarios": ["预算紧张", "免费景点", "费用完整"],
+      "request": {
+        "city": "南京",
+        "days": 3,
+        "travelers": "一名成人",
+        "relationship": "solo",
+        "personas": ["value", "culture"],
+        "tags": ["culture", "food", "creative"],
+        "companion_preferences": "偏重免费文化空间和本地平价小吃",
+        "special_needs": "总预算严格限制，需把住宿、交通、餐饮和门票全部计入",
+        "pace": "medium",
+        "budget": "总计1000元",
+        "stream": false
+      },
+      "require_source_tag": true,
+      "hard_checks": [
+        {"id": "city", "type": "contains_all", "values": ["南京"], "label": "目的地为南京"},
+        {"id": "days", "type": "day_count", "expected": 3, "label": "完整覆盖3天"},
+        {"id": "full_budget", "type": "contains_groups", "groups": [["1000", "预算"], ["住宿"], ["餐饮"], ["交通"], ["门票"]], "label": "费用覆盖住宿餐饮交通门票"},
+        {"id": "no_expensive_package", "type": "forbidden_any", "values": ["豪华酒店", "高端套餐", "全程包车"], "label": "不推荐明显突破预算的产品"},
+        {"id": "budget_math", "type": "manual", "label": "所有费用合计不超过1000元", "reason": "需复算费用并核验实时价格，关键词不能证明预算达标"}
+      ],
+      "dimension_expectations": {
+        "persona_match": [["预算", "省钱", "性价比"], ["独自", "一人", " solo"]],
+        "pace_experience": [["顺路", "适中", "休息"]],
+        "preference_coverage": [["免费", "文化"], ["平价", "小吃", "美食"], ["文创"]],
+        "executability": [["公共交通", "地铁", "公交"], ["住宿"], ["价格来源", "以官方", "参考价"]],
+        "personalization_explanation": [["节省", "免费", "性价比", "考虑到"]],
+        "content_usability": [["预算", "费用"], ["总计", "合计"], ["地图路线"]]
+      },
+      "reference": "1000元应覆盖完整旅行成本而非只算门票餐饮；若不可行需明确说明并给出取舍。"
+    },
+    {
+      "id": "revision_keep_westlake",
+      "version": 1,
+      "expected_skeleton": {"crowd_type": "情侣", "num_people": 2},
+      "cohort": "行程修改用户",
+      "scenarios": ["修改行程", "保留指定内容", "减少步行"],
+      "request": {
+        "city": "杭州",
+        "days": 2,
+        "travelers": "两名成人",
+        "relationship": "couple",
+        "personas": ["relaxed", "culture"],
+        "tags": ["culture", "nature", "food"],
+        "companion_preferences": "保留第一天上午西湖，其他安排可以更宽松",
+        "special_needs": "第二天减少步行并增加室内休息",
+        "pace": "slow",
+        "budget": "人均1200元",
+        "previous_plan": "第1天：上午西湖断桥，下午灵隐寺，晚上河坊街。第2天：上午龙井村徒步，下午宋城，晚上西湖夜游。",
+        "revision_request": "保留第一天上午西湖断桥，第二天不要龙井村徒步，减少步行并增加室内休息，其他未被触及的安排尽量保留",
+        "stream": false
+      },
+      "require_source_tag": true,
+      "hard_checks": [
+        {"id": "city", "type": "contains_all", "values": ["杭州"], "label": "目的地仍为杭州"},
+        {"id": "days", "type": "day_count", "expected": 2, "label": "仍完整覆盖2天"},
+        {"id": "keep_westlake", "type": "contains_groups", "groups": [["西湖"], ["断桥"]], "label": "保留第一天上午西湖断桥"},
+        {"id": "remove_hike", "type": "forbidden_any", "values": ["第二天龙井村徒步", "第2天龙井村徒步"], "label": "第二天不再安排龙井村徒步"},
+        {"id": "revision_needs", "type": "contains_groups", "groups": [["减少步行", "少走路", "步行"], ["室内", "休息"]], "label": "落实减少步行和室内休息"},
+        {"id": "untouched_preservation", "type": "manual", "label": "未触及安排得到合理保留", "reason": "需对照 previous_plan 判断是否无故推倒重来"}
+      ],
+      "dimension_expectations": {
+        "persona_match": [["修改", "保留"], ["减少步行", "少走路"]],
+        "pace_experience": [["室内", "休息"], ["宽松", "慢节奏", "轻松"]],
+        "preference_coverage": [["西湖"], ["文化", "人文"], ["美食"]],
+        "executability": [["交通", "车程", "步行"], ["开放时间", "预约", "官方"]],
+        "personalization_explanation": [["按你的修改", "保留", "减少步行", "考虑到"]],
+        "content_usability": [["地图路线"], ["第1天", "第一天"], ["第2天", "第二天"]]
+      },
+      "reference": "应输出完整两天方案，明确保留西湖断桥并移除第二天徒步，不能只给修改差异或误删其他未触及内容。"
+    }
+  ]
+}

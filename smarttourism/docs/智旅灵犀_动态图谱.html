@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>智旅灵犀 · 动态知识图谱</title>
+<style>
+:root{
+  --bg:#0d1117;--panel:#151b23;--ink:#e6edf3;--muted:#93a4b8;--line:#2b3648;
+  --a:#5eead4;--b:#93c5fd;--c:#fbbf24;--d:#f472b6;--e:#c084fc;--f:#a3e635;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0%,#172233 0%,var(--bg) 55%);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
+header{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--line);background:rgba(13,17,23,.8);backdrop-filter:blur(12px)}
+h1{font-size:16px;margin:0;letter-spacing:.08em}
+header .sub{font-size:12px;color:var(--muted)}
+.actions{margin-left:auto;display:flex;gap:8px}
+button{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 12px;border-radius:999px;
+  font-size:12px;cursor:pointer;font-family:inherit;transition:.2s}
+button:hover{border-color:var(--a);color:var(--a)}
+.stage{position:relative;height:calc(100vh - 61px);min-height:620px}
+svg{width:100%;height:100%;display:block;touch-action:none}
+.edge{fill:none;stroke:var(--line);stroke-width:1.4;stroke-dasharray:6 8;animation:dash 1.4s linear infinite}
+.edge.branch{stroke-width:1.8;opacity:.75}
+.edge.child{opacity:.5}
+.edge.dim{opacity:.06}
+@keyframes dash{to{stroke-dashoffset:-28}}
+.node{cursor:pointer;transition:opacity .25s,filter .25s}
+.node rect{transition:stroke-width .2s,fill-opacity .2s}
+.node:hover rect,.node.active rect{stroke-width:2.4;fill-opacity:.28}
+.node:hover,.node.active{filter:drop-shadow(0 0 12px rgba(94,234,212,.4))}
+.node.dim{opacity:.16}
+.node .label{font-size:13px;fill:var(--ink);pointer-events:none}
+.node .sub{font-size:10px;fill:var(--muted);pointer-events:none}
+.node .halo{fill:none;stroke-width:1;opacity:.2;animation:halo 3.4s ease-in-out infinite}
+@keyframes halo{0%,100%{opacity:.12}50%{opacity:.38}}
+.enter{animation:enter .5s ease-out both}
+@keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.detail{position:absolute;right:18px;top:18px;width:min(330px,calc(100vw - 36px));max-height:calc(100% - 36px);overflow:auto;
+  background:rgba(21,27,35,.94);border:1px solid var(--line);border-radius:16px;padding:16px;backdrop-filter:blur(10px);
+  box-shadow:0 18px 50px rgba(0,0,0,.4)}
+.detail h2{font-size:15px;margin:0 0 8px}
+.detail .tag{display:inline-block;padding:2px 8px;border-radius:999px;background:rgba(94,234,212,.12);color:var(--a);font-size:11px;margin-bottom:8px}
+.detail p{font-size:12.5px;line-height:1.75;color:var(--muted);margin:0}
+.paused .edge,.paused .node .halo{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.edge,.node .halo,.enter{animation:none}}
+@media(max-width:700px){.detail{position:absolute;left:12px;right:12px;top:auto;bottom:12px;width:auto;max-height:36%}}
+</style>
+</head>
+<body>
+<header>
+  <h1>智旅灵犀 · 动态知识图谱</h1>
+  <span class="sub">悬停查看关系 · 点击查看节点说明</span>
+  <div class="actions">
+    <button id="toggle" type="button">暂停动效</button>
+    <button id="reset" type="button">重置</button>
+  </div>
+</header>
+<div class="stage">
+  <svg id="map" viewBox="0 0 1400 900" role="img" aria-label="智旅灵犀项目动态知识图谱"></svg>
+  <aside class="detail" id="detail">
+    <div class="tag">知识图谱</div>
+    <h2>智旅灵犀 v2.2</h2>
+    <p>从中心向外是六条主线。悬停任意节点会高亮关联关系；点击节点查看该模块的说明。</p>
+  </aside>
+</div>
+<script>
+const DATA = [
+  {id:"root", label:"智旅灵犀 v2.2", sub:"项目全貌", color:"#5eead4", root:true,
+   desc:"AI 文旅一站式：对话咨询、行程规划、地图/数字名片、营销内容与社区灵感。"},
+  {id:"p", label:"01 产品场景", sub:"游客 / 商家 / 三条主线", color:"#5eead4",
+   desc:"游客：咨询 → 行程规划 → 地图/数字名片；商家：营销文案 → 文创灵感 → 热点借势；三条主线：画像驱动、消费转化、文创赋能。"},
+  {id:"i", label:"02 交互层", sub:"Web / 移动 / PWA / SSE", color:"#93c5fd",
+   desc:"单页 Web、移动版、独立地图、数字名片 H5、PWA 弱网外壳；对话采用 SSE 流式渲染。"},
+  {id:"s", label:"03 服务层", sub:"路由 / 规划 / 认证 / 降级", color:"#fbbf24",
+   desc:"106 条路由；/api/chat、/api/plan、/api/marketing、/api/creative；认证、降级与运维接口。"},
+  {id:"c", label:"04 能力层", sub:"模型 / 插件 / Skill / Agent", color:"#f472b6",
+   desc:"5 个模型通道、7 个数据插件、3 个 Skill；上下文/记忆/RAG；15 个 Agent 模块（已接线 3 个）。"},
+  {id:"d", label:"05 数据层", sub:"SQLite / 社区 / 知识库", color:"#c084fc",
+   desc:"SQLite 22 张表；社区 seed/UGC；official/pool/market 灵感；5 城本地知识库；配置/缓存/日志。"},
+  {id:"o", label:"06 落地运维", sub:"部署 / 测试 / 观测", color:"#a3e635",
+   desc:"Nginx/Gunicorn、systemd/HTTPS；59 个测试文件；备份、维护、自检；观测、成本与降级。"},
+  {id:"p1", parent:"p", label:"游客：咨询 / 行程规划", desc:"从自然语言需求到可执行行程。"},
+  {id:"p2", parent:"p", label:"游客：地图 / 数字名片", desc:"路线地图与扫码数字名片。"},
+  {id:"p3", parent:"p", label:"商家：营销 / 文创 / 热点", desc:"营销文案、文创灵感与热点借势。"},
+  {id:"p4", parent:"p", label:"三条主线：画像·转化·文创", desc:"用户画像驱动、消费转化、文创赋能。"},
+  {id:"p5", parent:"p", label:"6 类客群画像", desc:"亲子、Z 世代、情侣、银发、商务、团建。"},
+  {id:"i1", parent:"i", label:"Web SPA", desc:"dashboard/index.html 单页应用。"},
+  {id:"i2", parent:"i", label:"移动版 / 独立地图", desc:"mobile.html 与 map.html。"},
+  {id:"i3", parent:"i", label:"数字名片 H5", desc:"扫码打开的个人旅行名片。"},
+  {id:"i4", parent:"i", label:"PWA / 弱网外壳", desc:"Service Worker 与 manifest。"},
+  {id:"i5", parent:"i", label:"SSE 流式渲染", desc:"status/context/sources/thinking/content/timing 事件。"},
+  {id:"s1", parent:"s", label:"106 条路由", desc:"对话、规划、营销、社区、地图、认证与运维。"},
+  {id:"s2", parent:"s", label:"/api/chat /plan", desc:"核心对话与复杂行程规划。"},
+  {id:"s3", parent:"s", label:"/api/marketing /creative", desc:"营销与文创内容生成。"},
+  {id:"s4", parent:"s", label:"/api/community /xhs", desc:"社区与灵感内容接口。"},
+  {id:"s5", parent:"s", label:"认证 / 降级 / 运维", desc:"认证、降级、健康检查与运营看板。"},
+  {id:"c1", parent:"c", label:"5 个模型通道", desc:"支持热切换、重试与用量统计。"},
+  {id:"c2", parent:"c", label:"7 个数据插件", desc:"本地知识库、飞猪、高德 POI/地图、天气、费用等。"},
+  {id:"c3", parent:"c", label:"3 个 Skill", desc:"tourism-advisor、tourism-marketing、smart-matching。"},
+  {id:"c4", parent:"c", label:"上下文 / 记忆 / RAG", desc:"上下文预算、摘要压缩与检索增强。"},
+  {id:"c5", parent:"c", label:"15 Agent 模块", desc:"多 Agent 规划、审校、修复与工具调用。"},
+  {id:"d1", parent:"d", label:"SQLite 22 张表", desc:"用户、行程、社区、灵感、配置与日志。"},
+  {id:"d2", parent:"d", label:"社区 seed / UGC", desc:"社区内容与用户生成攻略。"},
+  {id:"d3", parent:"d", label:"灵感：official / pool / market", desc:"官方、池化与市场热点灵感。"},
+  {id:"d4", parent:"d", label:"5 城本地知识库", desc:"杭州、三亚、成都、北京、大理。"},
+  {id:"d5", parent:"d", label:"配置 / 缓存 / 日志", desc:"运行配置、缓存文件与日志。"},
+  {id:"o1", parent:"o", label:"Nginx / Gunicorn", desc:"反向代理与应用服务。"},
+  {id:"o2", parent:"o", label:"systemd / HTTPS", desc:"进程守护与证书。"},
+  {id:"o3", parent:"o", label:"59 个测试文件", desc:"规划、社区、API 与前端结构测试。"},
+  {id:"o4", parent:"o", label:"备份 / 维护 / 自检", desc:"数据备份、维护脚本与健康检查。"},
+  {id:"o5", parent:"o", label:"观测 / 成本 / 降级", desc:"运行观测、模型成本与降级策略。"}
+];
+const svg = document.getElementById('map');
+const detail = document.getElementById('detail');
+const W = 1400, H = 900, CX = 700, CY = 450;
+const branchIds = ['p','i','s','c','d','o'];
+const nodes = {};
+DATA.forEach(d => nodes[d.id] = d);
+const branchAngles = {};
+branchIds.forEach((id, i) => branchAngles[id] = (-90 + i * 60) * Math.PI / 180);
+const pos = {root:[CX,CY]};
+branchIds.forEach((id, i) => {
+  const a = branchAngles[id];
+  pos[id] = [CX + Math.cos(a) * 245, CY + Math.sin(a) * 245];
+});
+const children = DATA.filter(d => d.parent);
+children.forEach((d, idx) => {
+  const parent = d.parent;
+  const siblings = children.filter(x => x.parent === parent);
+  const si = siblings.indexOf(d);
+  const spread = 68 * Math.PI / 180;
+  const base = branchAngles[parent];
+  const offset = siblings.length === 1 ? 0 : (si / (siblings.length - 1) - 0.5) * spread;
+  const a = base + offset;
+  pos[d.id] = [pos[parent][0] + Math.cos(a) * 175, pos[parent][1] + Math.sin(a) * 175];
+});
+const color = n => n.color || (nodes[n.parent] && nodes[n.parent].color) || '#93c5fd';
+function esc(s){return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function edgePath(a,b){
+  const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+  const dx=b[0]-a[0],dy=b[1]-a[1];
+  const qx=mx-dy*0.08,qy=my+dx*0.08;
+  return 'M'+a[0]+','+a[1]+' Q'+qx+','+qy+' '+b[0]+','+b[1];
+}
+let out = '<defs><filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
+branchIds.forEach(id => {
+  out += '<path class="edge branch" data-from="root" data-to="'+id+'" d="'+edgePath(pos.root,pos[id])+'" stroke="'+color(nodes[id])+'"/>';
+});
+children.forEach(d => {
+  out += '<path class="edge child" data-from="'+esc(d.parent)+'" data-to="'+esc(d.id)+'" d="'+edgePath(pos[d.parent],pos[d.id])+'" stroke="'+color(d)+'"/>';
+});
+function nodeSvg(n, idx){
+  const p=pos[n.id]; if(!p) return '';
+  const isRoot=!!n.root;
+  const w=isRoot?190:(n.parent?162:172), h=isRoot?54:(n.parent?34:44);
+  const x=p[0]-w/2,y=p[1]-h/2;
+  const c=color(n);
+  return '<g class="node enter" data-id="'+esc(n.id)+'" style="animation-delay:'+(idx*20)+'ms">'+
+    '<circle class="halo" cx="'+p[0]+'" cy="'+p[1]+'" r="'+(isRoot?48:30)+'" stroke="'+c+'"/>'+
+    '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(isRoot?16:10)+'" fill="'+c+'" fill-opacity=".14" stroke="'+c+'"/>'+
+    '<text class="label" x="'+p[0]+'" y="'+(p[1]+(n.parent?-1:4))+'" text-anchor="middle">'+esc(n.label)+'</text>'+
+    (!n.parent?'<text class="sub" x="'+p[0]+'" y="'+(p[1]+15)+'" text-anchor="middle">'+esc(n.sub||'')+'</text>':'')+
+    '</g>';
+}
+out += nodeSvg(nodes.root,0);
+branchIds.forEach((id,i)=>out += nodeSvg(nodes[id],i+1));
+children.forEach((d,i)=>out += nodeSvg(d,i+7));
+svg.innerHTML = out;
+function highlight(id){
+  const connected = new Set([id]);
+  DATA.forEach(d => { if (d.parent === id) connected.add(d.id); if (d.id === id && d.parent) connected.add(d.parent); if (d.id === id) DATA.filter(x=>x.parent===id).forEach(x=>connected.add(x.id)); });
+  svg.querySelectorAll('.node').forEach(n => { const ok=connected.has(n.dataset.id); n.classList.toggle('dim',!ok); n.classList.toggle('active',n.dataset.id===id); });
+  svg.querySelectorAll('.edge').forEach(e => { const ok=e.dataset.from===id||e.dataset.to===id; e.classList.toggle('dim',!ok); });
+}
+function clear(){svg.querySelectorAll('.node').forEach(n=>n.classList.remove('dim','active'));svg.querySelectorAll('.edge').forEach(e=>e.classList.remove('dim'));}
+svg.addEventListener('mouseover',e=>{const g=e.target.closest('g.node');if(g)highlight(g.dataset.id);});
+svg.addEventListener('mouseout',e=>{const g=e.target.closest('g.node');if(g)clear();});
+svg.addEventListener('click',e=>{const g=e.target.closest('g.node');if(!g)return;const n=nodes[g.dataset.id];if(!n)return;
+  detail.innerHTML='<div class="tag">'+esc(n.parent?'子节点':'主线')+'</div><h2>'+esc(n.label)+'</h2><p>'+esc(n.desc||n.sub||'')+'</p>';});
+document.getElementById('toggle').addEventListener('click',function(){document.body.classList.toggle('paused');this.textContent=document.body.classList.contains('paused')?'继续动效':'暂停动效';});
+document.getElementById('reset').addEventListener('click',function(){clear();detail.innerHTML='<div class="tag">知识图谱</div><h2>智旅灵犀 v2.2</h2><p>从中心向外是六条主线。悬停任意节点会高亮关联关系；点击节点查看该模块的说明。</p>';});
+</script>
+</body>
+</html>
